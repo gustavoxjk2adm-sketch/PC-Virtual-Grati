@@ -1,0 +1,59 @@
+#!/bin/bash
+set -e
+
+echo "=== CLOUD PC ==="
+
+# Atualizar sistema
+sudo apt update -y
+sudo apt upgrade -y
+
+# Instalar Docker
+sudo apt install -y docker.io docker-compose-plugin
+
+sudo systemctl enable docker
+sudo systemctl start docker
+
+# Criar pasta
+mkdir -p ~/cloud-pc/config
+cd ~/cloud-pc
+
+# Criar configuração do PC virtual
+cat > docker-compose.yml <<'EOF'
+services:
+  cloud-pc:
+    image: lscr.io/linuxserver/webtop:ubuntu-xfce
+    container_name: cloud-pc
+
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+
+    ports:
+      - "3000:3000"
+
+    volumes:
+      - ./config:/config
+
+    shm_size: "2gb"
+    restart: unless-stopped
+EOF
+
+# Iniciar
+sudo docker compose up -d
+
+echo ""
+echo "================================"
+echo "       CLOUD PC INICIADO"
+echo "================================"
+echo ""
+echo "Acesse:"
+echo "http://SEU-IP:3000"
+echo ""
+echo "Build recomendada:"
+echo "8 vCPU"
+echo "16 GB RAM"
+echo "100 GB SSD"
+echo "GPU NVIDIA (para jogos)"
+echo ""
+sudo docker ps
